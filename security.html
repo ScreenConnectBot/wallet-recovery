@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Security | Mainnet Validator</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #0a0f2c, #001f26);
+            color: white;
+            font-family: 'Space Grotesk', sans-serif;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            font-size: 36px;
+            margin-bottom: 50px;
+            color: #00ffff;
+        }
+        .panels {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+        }
+        .panel {
+            background: rgba(0, 20, 30, 0.5);
+            border: 1px solid #004455;
+            border-radius: 12px;
+            padding: 25px;
+        }
+        .icon {
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+        .icon.orange { color: #ffa500; }
+        .icon.blue { color: #00aaff; }
+        .icon.teal { color: #00cccc; }
+        .icon.red { color: #ff4444; }
+        h3 {
+            color: white;
+            margin-bottom: 12px;
+        }
+        p {
+            color: #aaa;
+            font-size: 14px;
+        }
+        .proceed-btn {
+            display: block;
+            margin: 50px auto;
+            background: #00ffff;
+            color: black;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .restore-op {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background: yellow;
+            color: black;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="restore-op">Restore Up</div>
+    <div class="container">
+        <h1>Security Features</h1>
+        <div class="panels">
+            <div class="panel">
+                <div class="icon orange">🔒</div>
+                <h3>Advanced Encryption</h3>
+                <p>Military-grade encryption for all sensitive data with end-to-end protection protocols.</p>
+            </div>
+            <div class="panel">
+                <div class="icon blue">🛡️</div>
+                <h3>Multi-Signature</h3>
+                <p>Multi-signature wallets require multiple approvals for transactions, ensuring maximum safety.</p>
+            </div>
+            <div class="panel">
+                <div class="icon teal">✅</div>
+                <h3>Compliance Ready</h3>
+                <p>SOC 2 compliant with regular third-party audits and certifications for institutional trust.</p>
+            </div>
+            <div class="panel">
+                <div class="icon red">👁️</div>
+                <h3>24/7 Monitoring</h3>
+                <p>Real-time threat detection and a dedicated security operations center.</p>
+            </div>
+        </div>
+        <button class="proceed-btn" onclick="next()">PROCEED →</button>
+    </div>
+
+    <script>
+        function next() {
+            window.location.href = 'alarm.html';
+        }
+    </script>
+</body>
+</html>

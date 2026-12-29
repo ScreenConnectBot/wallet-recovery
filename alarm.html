@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Red Alarm | Mainnet Validator</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #0a0f2c, #001f26);
+            color: white;
+            font-family: 'Space Grotesk', sans-serif;
+            min-height: 100vh;
+            padding: 40px 20px;
+            text-align: center;
+        }
+        .alert {
+            background: #3a0000;
+            border: 2px solid #ff4444;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 40px auto;
+            max-width: 600px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        .alert-icon {
+            font-size: 32px;
+            color: yellow;
+        }
+        .alert-text {
+            font-size: 18px;
+            font-weight: 600;
+            color: white;
+        }
+        h1 {
+            font-size: 32px;
+            margin: 30px 0;
+        }
+        p {
+            color: #aaa;
+            max-width: 600px;
+            margin: 0 auto 40px;
+        }
+        .scan-btn {
+            background: #ff4444;
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(255, 68, 68, 0.5);
+        }
+        .restore-op {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background: yellow;
+            color: black;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="restore-op">Restore Up</div>
+    
+    <div class="alert">
+        <div class="alert-icon">⚠️</div>
+        <div class="alert-text">RED ALARM: SCAM PROTECTION</div>
+    </div>
+
+    <h1>Scan Your Wallet</h1>
+    <p>Access our blacklist of dApps and smart contracts assessed to be scams or carry extremely high levels of risk. Protect your assets instantly.</p>
+
+    <button class="scan-btn" onclick="scan()">Scan Wallet Now</button>
+
+    <script>
+        function scan() {
+            alert("Scanning wallet for threats...");
+            setTimeout(() => {
+                window.location.href = 'threat.html';
+            }, 2000);
+        }
+    </script>
+</body>
+</html>

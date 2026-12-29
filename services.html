@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Services | Mainnet Validator</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #0a0a2a, #003333);
+            min-height: 100vh;
+            font-family: 'Space Grotesk', sans-serif;
+            color: white;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 60px auto;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            font-size: 36px;
+            margin-bottom: 40px;
+            color: #00ffff;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+        .card {
+            background: #112233;
+            border: 1px solid #004455;
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .icon {
+            font-size: 40px;
+            color: #00ffff;
+            margin-bottom: 15px;
+        }
+        .card h3 {
+            color: white;
+            margin-bottom: 20px;
+        }
+        .proceed {
+            background: #1a2733;
+            color: white;
+            border: 1px solid #333;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .card.active {
+            border: 2px solid #00ffff;
+            box-shadow: 0 0 15px rgba(0,255,255,0.3);
+        }
+        .card.active .proceed {
+            background: #0070f3;
+            color: white;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Select Action</h1>
+        <div class="grid">
+            <div class="card" onclick="select(this, 'claim')">
+                <div class="icon">🔁</div>
+                <h3>Claim</h3>
+                <button class="proceed">PROCEED →</button>
+            </div>
+            <div class="card" onclick="select(this, 'activate')">
+                <div class="icon">🚀</div>
+                <h3>Activate / Join Elite</h3>
+                <button class="proceed">PROCEED →</button>
+            </div>
+            <div class="card" onclick="select(this, 'trading')">
+                <div class="icon">📈</div>
+                <h3>Pro Trading Tools</h3>
+                <button class="proceed">PROCEED →</button>
+            </div>
+            <div class="card" onclick="select(this, 'validate')">
+                <div class="icon">🔗</div>
+                <h3>Validate Account</h3>
+                <button class="proceed">PROCEED →</button>
+            </div>
+            <div class="card" onclick="select(this, 'revoke')">
+                <div class="icon">⚠️</div>
+                <h3>Revoke</h3>
+                <button class="proceed">PROCEED →</button>
+            </div>
+            <div class="card active" onclick="select(this, 'integrate')">
+                <div class="icon" style="color:white;">🔁</div>
+                <h3>Integrate</h3>
+                <button class="proceed">PROCEED →</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function select(card) {
+            document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+            card.classList.add('active');
+            setTimeout(() => window.location.href = 'chains.html', 800);
+        }
+    </script>
+</body>
+</html>
