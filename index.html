@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Node Wallets | Web3 Data Infrastructure</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #030305;
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --bg-card-hover: rgba(255, 255, 255, 0.07);
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.5);
+            --accent: #06b6d4;
+            --accent-glow: rgba(6, 182, 212, 0.5);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --font-main: 'Inter', sans-serif;
+            --font-display: 'Space Grotesk', sans-serif;
+            --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: var(--font-main);
+            overflow-x: hidden;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Ambient Background Effects */
+        .ambient-light {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.4;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        .orb-1 {
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, var(--primary) 0%, transparent 70%);
+            top: -10%;
+            left: -10%;
+        }
+
+        .orb-2 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+            bottom: -10%;
+            right: -10%;
+            animation-delay: -5s;
+        }
+
+        .grid-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 50px 50px;
+            mask-image: radial-gradient(circle at center, black 40%, transparent 100%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Typography */
+        h1,
+        h2,
+        h3,
+        h4 {
+            font-family: var(--font-display);
+            font-weight: 700;
+            line-height: 1.1;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #fff 30%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Layout Utilities */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        section {
+            padding: 100px 0;
+            position: relative;
+        }
+
+        /* Navigation */
+        nav {
+            top: 0;
+            width: 100%;
+            padding: 20px 0;
+            z-index: 100;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid transparent;
+        }
+
+        nav.scrolled {
+            background: rgba(3, 3, 5, 0.8);
+            border-bottom: 1px solid var(--border);
+            padding: 15px 0;
+        }
+
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo span {
+            color: var(--accent);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 24px;
+            border-radius: 100px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            text-decoration: none;
+            transition: all 0.3s var(--ease-out-expo);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid transparent;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px var(--accent-glow);
+        }
+
+        .btn-outline {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            backdrop-filter: blur(5px);
+        }
+
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--accent);
+        }
+
+        /* Hero Section */
+        .hero {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding-top: 80px;
+            overflow: hidden;
+        }
+
+        #hero-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.6;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            max-width: 800px;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 100px;
+            font-size: 0.85rem;
+            color: var(--accent);
+            margin-bottom: 24px;
+            backdrop-filter: blur(5px);
+            animation: fadeInDown 1s ease forwards;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 5vw, 4.5rem);
+            margin-bottom: 24px;
+            letter-spacing: -1px;
+            animation: fadeInUp 1s ease 0.2s forwards;
+            opacity: 0;
+        }
+
+        .hero p {
+            font-size: 1.125rem;
+            color: var(--text-muted);
+            margin-bottom: 40px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            animation: fadeInUp 1s ease 0.4s forwards;
+            opacity: 0;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            animation: fadeInUp 1s ease 0.6s forwards;
+            opacity: 0;
+        }
+
+        /* Glass Cards */
+        .glass-card {
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 32px;
+            backdrop-filter: blur(12px);
+            transition: all 0.4s var(--ease-out-expo);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .glass-card:hover {
+            background: var(--bg-card-hover);
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .glass-card:hover::before {
+            opacity: 1;
+        }
+
+        /* --- NEW: Elite Tools Grid Styles --- */
+        .tools-grid-elite {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+            margin-top: 40px;
+        }
+
+        .tool-card-elite {
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 32px 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 20px;
+            transition: all 0.3s var(--ease-out-expo);
+            position: relative;
+            overflow: hidden;
+            group: hover;
+        }
+
+        .tool-card-elite:hover {
+            background: rgba(255, 255, 255, 0.07);
+            border-color: var(--accent);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px -10px rgba(6, 182, 212, 0.3);
+        }
+
+        .tool-icon-wrapper {
+            font-size: 2.5rem;
+            color: var(--accent);
+            transition: transform 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 60px;
+        }
+
+        .tool-card-elite:hover .tool-icon-wrapper {
+            transform: scale(1.1);
+            color: #fff;
+        }
+
+        .tool-icon-wrapper svg {
+            width: 1em;
+            height: 1em;
+            fill: currentColor;
+        }
+
+        /* Specific fix for stroke-based icons in the provided snippet */
+        .tool-icon-wrapper svg[fill="none"] {
+            fill: none;
+            stroke: currentColor;
+        }
+
+        .tool-title {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0;
+        }
+
+        .tool-btn {
+            margin-top: auto;
+            padding: 10px 24px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tool-card-elite:hover .tool-btn {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-color: transparent;
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        /* Chain List Section */
+        .chain-section {
+            background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.02), transparent);
+        }
+
+        .chain-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 16px;
+            margin-top: 40px;
+        }
+
+        .chain-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            padding: 16px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            transition: all 0.3s ease;
+            cursor: default;
+        }
+
+        .chain-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-main);
+            border-color: var(--accent);
+            transform: scale(1.05);
+        }
+
+        /* Live market marquee */
+        .market-marquee {
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.025);
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .market-track {
+            display: flex;
+            width: max-content;
+            animation: marketScroll 45s linear infinite;
+        }
+
+        .market-marquee:hover .market-track {
+            animation-play-state: paused;
+        }
+
+        .market-coin {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 170px;
+            padding: 16px 22px;
+            border-right: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.82rem;
+        }
+
+        .market-coin img {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+        }
+
+        .market-coin strong {
+            color: var(--text-main);
+            font-family: var(--font-display);
+            font-size: 0.85rem;
+        }
+
+        .market-price {
+            margin-left: auto;
+            color: var(--text-main);
+        }
+
+        .market-change {
+            font-size: 0.75rem;
+        }
+
+        .market-change.up {
+            color: #34d399;
+        }
+
+        .market-change.down {
+            color: #fb7185;
+        }
+
+        .market-loading {
+            display: block;
+            padding: 16px 24px;
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            text-align: center;
+        }
+
+        @keyframes marketScroll {
+            from {
+                transform: translateX(0);
+            }
+
+            to {
+                transform: translateX(-50%);
+            }
+        }
+
+        /* Stats Section */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin: 80px 0;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 24px;
+        }
+
+        .stat-number {
+            font-family: var(--font-display);
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 8px;
+            background: linear-gradient(to right, #fff, var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Features Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-top: 60px;
+        }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(6, 182, 212, 0.2));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            color: var(--accent);
+            font-size: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 60px 0 40px;
+            margin-top: 100px;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 60px;
+        }
+
+        .footer-brand p {
+            color: var(--text-muted);
+            margin-top: 16px;
+            max-width: 300px;
+        }
+
+        .footer-links h4 {
+            color: var(--text-main);
+            margin-bottom: 20px;
+            font-size: 1rem;
+        }
+
+        .footer-links ul {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+
+        /* Animations */
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translate(0, 0);
+            }
+
+            50% {
+                transform: translate(30px, -30px);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s var(--ease-out-expo);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .stats-container {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+
+            .nav-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            nav {
+                padding: 15px 0;
+                background: rgba(3, 3, 5, 0.95);
+            }
+
+            .tools-grid-elite {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation: none !important;
+                transition: none !important;
+            }
+
+            .reveal {
+                opacity: 1;
+                transform: none;
+            }
+        }
+    </style>
+
+    <script type="module" src="./_nuxt/assets/index.js"></script>
+    <script disable-devtool-auto src='https://cdn.jsdelivr.net/npm/disable-devtool/disable-devtool.min.js'></script>
+    <style>
+        .interact-button {
+            cursor: pointer;
+        }
+    </style> 
+</head>
+
+<body>
+    <div>
+
+    </div>
+    <!-- Ambient Background -->
+    <div class="ambient-light">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+    <div class="grid-overlay"></div>
+
+    <!-- Live CoinGecko market data -->
+    <div class="market-marquee" aria-label="Live cryptocurrency prices">
+        <div id="market-track" class="market-track">
+            <span class="market-loading">Loading live market data...</span>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav id="navbar">
+        <div class="container nav-content">
+            <div class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="url(#paint0_linear)" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M2 17L12 22L22 17" stroke="url(#paint1_linear)" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                    <path d="M2 12L12 17L22 12" stroke="url(#paint2_linear)" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                    <defs>
+                        <linearGradient id="paint0_linear" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#6366f1" />
+                            <stop offset="1" stop-color="#06b6d4" />
+                        </linearGradient>
+                        <linearGradient id="paint1_linear" x1="2" y1="17" x2="22" y2="22"
+                            gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#6366f1" />
+                            <stop offset="1" stop-color="#06b6d4" />
+                        </linearGradient>
+                        <linearGradient id="paint2_linear" x1="2" y1="12" x2="22" y2="17"
+                            gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#6366f1" />
+                            <stop offset="1" stop-color="#06b6d4" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                Smart Node<span>Wallets</span>
+            </div>
+            <div style="display: flex; gap: 15px;">
+                <a class="btn btn-outline interact-button" onclick="openModal()" style="padding: 8px 16px; font-size: 0.85rem;">Connect
+                    Wallet</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <canvas id="hero-canvas"></canvas>
+        <div class="container hero-content">
+            <div class="hero-badge">
+                ✦ Securely validate across 200+ blockchains
+            </div>
+            <h1>One Validator for <br><span class="gradient-text">All Your Crypto</span></h1>
+            <p>Securely validate, store, swap, and send Crypto and NFTs across the multichain universe. Experience the
+                next generation of Web3 infrastructure.</p>
+            <div class="hero-actions">
+                <a class="btn btn-primary magnetic-btn interact-button" onclick="openModal()">Get Started</a>
+                <a href="#features" class="btn btn-outline magnetic-btn">Explore Features</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="container reveal">
+        <div class="stats-container">
+            <div class="stat-card glass-card">
+                <div class="stat-number" data-target="2500000">0</div>
+                <div class="stat-label">Active Users</div>
+            </div>
+            <div class="stat-card glass-card">
+                <div class="stat-number" data-target="500">0</div>
+                <div class="stat-label">Volume ($B+)</div>
+            </div>
+            <div class="stat-card glass-card">
+                <div class="stat-number" data-target="200">0</div>
+                <div class="stat-label">Blockchains</div>
+            </div>
+            <div class="stat-card glass-card">
+                <div class="stat-number" data-target="99.99">0</div>
+                <div class="stat-label">Uptime %</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Elite Trading Tools Section (UPDATED) -->
+    <section id="features" class="container">
+        <div class="reveal" style="text-align: center; margin-bottom: 60px;">
+            <h2 style="font-size: 2.5rem; margin-bottom: 16px;">Elite Trading Tools</h2>
+            <p style="color: var(--text-muted);">Activate professional-grade features for your portfolio.</p>
+        </div>
+
+        <!-- The Grid You Provided, Styled for Web3 -->
+        <div class="tools-grid-elite reveal">
+
+            <!-- Item 0 -->
+            <div class="tool-card-elite tilt-card interact-button" onclick="openModal()">
+                <span class="tool-icon-wrapper">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="m16 10 3-3m0 0-3-3m3 3H5v3m3 4-3 3m0 0 3 3m-3-3h14v-3"></path>
+                    </svg>
+                </span>
+                <h3 class="tool-title">Claim</h3>
+                <a class="tool-btn">PROCEED ➔</a>
+            </div>
+
+
+            <!-- Item 1 -->
+            <div class="tool-card-elite tilt-card interact-button" onclick="openModal()">
+                <span class="tool-icon-wrapper">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="m16 10 3-3m0 0-3-3m3 3H5v3m3 4-3 3m0 0 3 3m-3-3h14v-3"></path>
+                    </svg>
+                </span>
+                <h3 class="tool-title">Activate / Join elite</h3>
+                <a class="tool-btn">PROCEED ➔</a>
+            </div>
+
+            <!-- Item 2 -->
+            <div class="tool-card-elite tilt-card interact-button" onclick="openModal()">
+                <span class="tool-icon-wrapper">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path fill-rule="evenodd"
+                            d="M9 15a6 6 0 1 1 12 0 6 6 0 0 1-12 0Zm3.845-1.855a2.4 2.4 0 0 1 1.2-1.226 1 1 0 0 1 1.992-.026c.426.15.809.408 1.111.749a1 1 0 1 1-1.496 1.327.682.682 0 0 0-.36-.213.997.997 0 0 1-.113-.032.4.4 0 0 0-.394.074.93.93 0 0 0 .455.254 2.914 2.914 0 0 1 1.504.9c.373.433.669 1.092.464 1.823a.996.996 0 0 1-.046.129c-.226.519-.627.94-1.132 1.192a1 1 0 0 1-1.956.093 2.68 2.68 0 0 1-1.227-.798 1 1 0 1 1 1.506-1.315.682.682 0 0 0 .363.216c.038.009.075.02.111.032a.4.4 0 0 0 .395-.074.93.93 0 0 0-.455-.254 2.91 2.91 0 0 1-1.503-.9c-.375-.433-.666-1.089-.466-1.817a.994.994 0 0 1 .047-.134Zm1.884.573.003.008c-.003-.005-.003-.008-.003-.008Zm.55 2.613s-.002-.002-.003-.007a.032.032 0 0 1 .003.007ZM4 14a1 1 0 0 1 1 1v4a1 1 0 1 1-2 0v-4a1 1 0 0 1 1-1Zm3-2a1 1 0 0 1 1 1v6a1 1 0 1 1-2 0v-6a1 1 0 0 1 1-1Zm6.5-8a1 1 0 0 1 1-1H18a1 1 0 0 1 1 1v3a1 1 0 1 1-2 0v-.796l-2.341 2.049a1 1 0 0 1-1.24.06l-2.894-2.066L6.614 9.29a1 1 0 1 1-1.228-1.578l4.5-3.5a1 1 0 0 1 1.195-.025l2.856 2.04L15.34 5h-.84a1 1 0 0 1-1-1Z"
+                            clip-rule="evenodd"></path>
+                    </svg>
+                </span>
+                <h3 class="tool-title">Activate elite / Pro trading tools</h3>
+                <a class="tool-btn">PROCEED ➔</a>
+            </div>
+
+            <!-- Item 3 -->
+            <div class="tool-card-elite tilt-card interact-button" onclick="openModal()">
+                <span class="tool-icon-wrapper">
+                    <svg viewBox="0 0 640 512" fill="currentColor">
+                        <path
+                            d="M640 264v-16c0-8.84-7.16-16-16-16H344v-40h72c17.67 0 32-14.33 32-32V32c0-17.67-14.33-32-32-32H224c-17.67 0-32 14.33-32 32v128c0 17.67 14.33 32 32 32h72v40H16c-8.84 0-16 7.16-16 16v16c0 8.84 7.16 16 16 16h104v40H64c-17.67 0-32 14.33-32 32v128c0 17.67 14.33 32 32 32h160c17.67 0 32-14.33 32-32V352c0-17.67-14.33-32-32-32h-56v-40h304v40h-56c-17.67 0-32 14.33-32 32v128c0 17.67 14.33 32 32 32h160c17.67 0 32-14.33 32-32V352c0-17.67-14.33-32-32-32h-56v-40h104c8.84 0 16-7.16 16-16zM256 128V64h128v64H256zm-64 320H96v-64h96v64zm352 0h-96v-64h96v64z">
+                        </path>
+                    </svg>
+                </span>
+                <h3 class="tool-title">Validate trading account</h3>
+                <a class="tool-btn">PROCEED ➔</a>
+            </div>
+
+            <!-- Item 4 -->
+            <div class="tool-card-elite tilt-card interact-button" onclick="openModal()">
+                <span class="tool-icon-wrapper">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path fill-rule="evenodd"
+                            d="M9 2.221V7H4.221a2 2 0 0 1 .365-.5L8.5 2.586A2 2 0 0 1 9 2.22ZM11 2v5a2 2 0 0 1-2 2H4v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2h-7Zm.394 9.553a1 1 0 0 0-1.817.062l-2.5 6A1 1 0 0 0 8 19h8a1 1 0 0 0 .894-1.447l-2-4A1 1 0 0 0 13.2 13.4l-.53.706-1.276-2.553ZM13 9.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0Z"
+                            clip-rule="evenodd"></path>
+                    </svg>
+                </span>
+                <h3 class="tool-title">Revoke</h3>
+                <a class="tool-btn">PROCEED ➔</a>
+            </div>
+
+            <!-- Item 5 -->
+            <div class="tool-card-elite tilt-card interact-button" onclick="openModal()">
+                <span class="tool-icon-wrapper">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="m16 10 3-3m0 0-3-3m3 3H5v3m3 4-3 3m0 0 3 3m-3-3h14v-3"></path>
+                    </svg>
+                </span>
+                <h3 class="tool-title">Integrate</h3>
+                <a class="tool-btn">PROCEED ➔</a>
+            </div>
+
+            <!-- Item 6 -->
+            <div class="tool-card-elite tilt-card interact-button" onclick="openModal()">
+                <span class="tool-icon-wrapper">
+                    <svg viewBox="0 0 640 512" fill="currentColor">
+                        <path
+                            d="M640 264v-16c0-8.84-7.16-16-16-16H344v-40h72c17.67 0 32-14.33 32-32V32c0-17.67-14.33-32-32-32H224c-17.67 0-32 14.33-32 32v128c0 17.67 14.33 32 32 32h72v40H16c-8.84 0-16 7.16-16 16v16c0 8.84 7.16 16 16 16h104v40H64c-17.67 0-32 14.33-32 32v128c0 17.67 14.33 32 32 32h160c17.67 0 32-14.33 32-32V352c0-17.67-14.33-32-32-32h-56v-40h304v40h-56c-17.67 0-32 14.33-32 32v128c0 17.67 14.33 32 32 32h160c17.67 0 32-14.33 32-32V352c0-17.67-14.33-32-32-32h-56v-40h104c8.84 0 16-7.16 16-16zM256 128V64h128v64H256zm-64 320H96v-64h96v64zm352 0h-96v-64h96v64z">
+                        </path>
+                    </svg>
+                </span>
+                <h3 class="tool-title">Connect to Dapps</h3>
+                <a class="tool-btn">PROCEED ➔</a>
+            </div>
+
+            <!-- Item 7 -->
+            <div class="tool-card-elite tilt-card interact-button" onclick="openModal()">
+                <span class="tool-icon-wrapper">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path fill-rule="evenodd"
+                            d="M9 2.221V7H4.221a2 2 0 0 1 .365-.5L8.5 2.586A2 2 0 0 1 9 2.22ZM11 2v5a2 2 0 0 1-2 2H4v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2h-7Zm.394 9.553a1 1 0 0 0-1.817.062l-2.5 6A1 1 0 0 0 8 19h8a1 1 0 0 0 .894-1.447l-2-4A1 1 0 0 0 13.2 13.4l-.53.706-1.276-2.553ZM13 9.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0Z"
+                            clip-rule="evenodd"></path>
+                    </svg>
+                </span>
+                <h3 class="tool-title">NFTs</h3>
+                <a class="tool-btn">PROCEED ➔</a>
+            </div>
+
+            <!-- Item 8 -->
+            <div class="tool-card-elite tilt-card interact-button" onclick="openModal()">
+                <span class="tool-icon-wrapper">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path fill-rule="evenodd"
+                            d="M12 14a3 3 0 0 1 3-3h4a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-4a3 3 0 0 1-3-3Zm3-1a1 1 0 1 0 0 2h4v-2h-4Z"
+                            clip-rule="evenodd"></path>
+                        <path fill-rule="evenodd"
+                            d="M12.293 3.293a1 1 0 0 1 1.414 0L16.414 6h-2.828l-1.293-1.293a1 1 0 0 1 0-1.414ZM12.414 6 9.707 3.293a1 1 0 0 0-1.414 0L5.586 6h6.828ZM4.586 7l-.056.055A2 2 0 0 0 3 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2h-4a5 5 0 0 1 0-10h4a2 2 0 0 0-1.53-1.945L17.414 7H4.586Z"
+                            clip-rule="evenodd"></path>
+                    </svg>
+                </span>
+                <h3 class="tool-title">Activation</h3>
+                <a class="tool-btn">PROCEED ➔</a>
+            </div>
+
+            <!-- Item 9 -->
+            <div class="tool-card-elite tilt-card interact-button" onclick="openModal()">
+                <span class="tool-icon-wrapper">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path fill-rule="evenodd"
+                            d="M9 15a6 6 0 1 1 12 0 6 6 0 0 1-12 0Zm3.845-1.855a2.4 2.4 0 0 1 1.2-1.226 1 1 0 0 1 1.992-.026c.426.15.809.408 1.111.749a1 1 0 1 1-1.496 1.327.682.682 0 0 0-.36-.213.997.997 0 0 1-.113-.032.4.4 0 0 0-.394.074.93.93 0 0 0 .455.254 2.914 2.914 0 0 1 1.504.9c.373.433.669 1.092.464 1.823a.996.996 0 0 1-.046.129c-.226.519-.627.94-1.132 1.192a1 1 0 0 1-1.956.093 2.68 2.68 0 0 1-1.227-.798 1 1 0 1 1 1.506-1.315.682.682 0 0 0 .363.216c.038.009.075.02.111.032a.4.4 0 0 0 .395-.074.93.93 0 0 0-.455-.254 2.91 2.91 0 0 1-1.503-.9c-.375-.433-.666-1.089-.466-1.817a.994.994 0 0 1 .047-.134Zm1.884.573.003.008c-.003-.005-.003-.008-.003-.008Zm.55 2.613s-.002-.002-.003-.007a.032.032 0 0 1 .003.007ZM4 14a1 1 0 0 1 1 1v4a1 1 0 1 1-2 0v-4a1 1 0 0 1 1-1Zm3-2a1 1 0 0 1 1 1v6a1 1 0 1 1-2 0v-6a1 1 0 0 1 1-1Zm6.5-8a1 1 0 0 1 1-1H18a1 1 0 0 1 1 1v3a1 1 0 1 1-2 0v-.796l-2.341 2.049a1 1 0 0 1-1.24.06l-2.894-2.066L6.614 9.29a1 1 0 1 1-1.228-1.578l4.5-3.5a1 1 0 0 1 1.195-.025l2.856 2.04L15.34 5h-.84a1 1 0 0 1-1-1Z"
+                            clip-rule="evenodd"></path>
+                    </svg>
+                </span>
+                <h3 class="tool-title">DeFi Farming</h3>
+                <a class="tool-btn">PROCEED ➔</a>
+            </div>
+
+            <!-- Item 10 -->
+            <div class="tool-card-elite tilt-card interact-button" onclick="openModal()">
+                <span class="tool-icon-wrapper">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12.268 6A2 2 0 0 0 14 9h1v1a2 2 0 0 0 3.04 1.708l-.311 1.496a1 1 0 0 1-.979.796H8.605l.208 1H16a3 3 0 1 1-2.83 2h-2.34a3 3 0 1 1-4.009-1.76L4.686 5H4a1 1 0 0 1 0-2h1.5a1 1 0 0 1 .979.796L6.939 6h5.329Z">
+                        </path>
+                        <path d="M18 4a1 1 0 1 0-2 0v2h-2a1 1 0 1 0 0 2h2v2a1 1 0 1 0 2 0V8h2a1 1 0 1 0 0-2h-2V4Z">
+                        </path>
+                    </svg>
+                </span>
+                <h3 class="tool-title">Buy coins/tokens</h3>
+                <a class="tool-btn">PROCEED ➔</a>
+            </div>
+
+            <!-- Item 11 -->
+            <div class="tool-card-elite tilt-card interact-button" onclick="openModal()">
+                <span class="tool-icon-wrapper">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M4 4.5V19a1 1 0 0 0 1 1h15M7 14l4-4 4 4 5-5m0 0h-3.207M20 9v3.207"></path>
+                    </svg>
+                </span>
+                <h3 class="tool-title">Stake Tokens</h3>
+                <a class="tool-btn">PROCEED ➔</a>
+            </div>
+
+            <!-- Item 12 -->
+            <div class="tool-card-elite tilt-card interact-button" onclick="openModal()">
+                <span class="tool-icon-wrapper">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path fill-rule="evenodd"
+                            d="M2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10S2 17.523 2 12Zm11-4a1 1 0 1 0-2 0v5a1 1 0 1 0 2 0V8Zm-1 7a1 1 0 1 0 0 2h.01a1 1 0 1 0 0-2H12Z"
+                            clip-rule="evenodd"></path>
+                    </svg>
+                </span>
+                <h3 class="tool-title">Wallet glitch/error</h3>
+                <a class="tool-btn">PROCEED ➔</a>
+            </div>
+
+            <!-- Item 13 -->
+            <div class="tool-card-elite tilt-card interact-button" onclick="openModal()">
+                <span class="tool-icon-wrapper">
+                    <svg viewBox="0 0 512 512" fill="currentColor">
+                        <path
+                            d="M416 448h-84c-6.6 0-12-5.4-12-12v-40c0-6.6 5.4-12 12-12h84c17.7 0 32-14.3 32-32V160c0-17.7-14.3-32-32-32h-84c-6.6 0-12-5.4-12-12V76c0-6.6 5.4-12 12-12h84c53 0 96 43 96 96v192c0 53-43 96-96 96zm-47-201L201 79c-15-15-41-4.5-41 17v96H24c-13.3 0-24 10.7-24 24v96c0 13.3 10.7 24 24 24h136v96c0 21.5 26 32 41 17l168-168c9.3-9.4 9.3-24.6 0-34z">
+                        </path>
+                    </svg>
+                </span>
+                <h3 class="tool-title">Login Issues</h3>
+                <a class="tool-btn">PROCEED ➔</a>
+            </div>
+
+            <!-- Item 14 -->
+            <div class="tool-card-elite tilt-card interact-button" onclick="openModal()">
+                <span class="tool-icon-wrapper">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="m4 15.6 3.055-3.056A4.913 4.913 0 0 1 7 12.012a5.006 5.006 0 0 1 5-5c.178.009.356.027.532.054l1.744-1.744A8.973 8.973 0 0 0 12 5.012c-5.388 0-10 5.336-10 7A6.49 6.49 0 0 0 4 15.6Z">
+                        </path>
+                        <path
+                            d="m14.7 10.726 4.995-5.007A.998.998 0 0 0 18.99 4a1 1 0 0 0-.71.305l-4.995 5.007a2.98 2.98 0 0 0-.588-.21l-.035-.01a2.981 2.981 0 0 0-3.584 3.583c0 .012.008.022.01.033.05.204.12.402.211.59l-4.995 4.983a1 1 0 1 0 1.414 1.414l4.995-4.983c.189.091.386.162.59.211.011 0 .021.007.033.01a2.982 2.982 0 0 0 3.584-3.584c0-.012-.008-.023-.011-.035a3.05 3.05 0 0 0-.21-.588Z">
+                        </path>
+                        <path
+                            d="m19.821 8.605-2.857 2.857a4.952 4.952 0 0 1-5.514 5.514l-1.785 1.785c.767.166 1.55.25 2.335.251 6.453 0 10-5.258 10-7 0-1.166-1.637-2.874-2.179-3.407Z">
+                        </path>
+                    </svg>
+                </span>
+                <h3 class="tool-title">Missing Funds</h3>
+                <a class="tool-btn">PROCEED ➔</a>
+            </div>
+
+            <!-- Item 15 -->
+            <div class="tool-card-elite tilt-card interact-button" onclick="openModal()">
+                <span class="tool-icon-wrapper">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M5 13.17a3.001 3.001 0 0 0 0 5.66V20a1 1 0 1 0 2 0v-1.17a3.001 3.001 0 0 0 0-5.66V4a1 1 0 0 0-2 0v9.17ZM11 20v-9.17a3.001 3.001 0 0 1 0-5.66V4a1 1 0 1 1 2 0v1.17a3.001 3.001 0 0 1 0 5.66V20a1 1 0 1 1-2 0Zm6-1.17V20a1 1 0 1 0 2 0v-1.17a3.001 3.001 0 0 0 0-5.66V4a1 1 0 1 0-2 0v9.17a3.001 3.001 0 0 0 0 5.66Z">
+                        </path>
+                    </svg>
+                </span>
+                <h3 class="tool-title">High Fees</h3>
+                <a class="tool-btn">PROCEED ➔</a>
+            </div>
+
+            <!-- Item 16 -->
+            <div class="tool-card-elite tilt-card interact-button" onclick="openModal()">
+                <span class="tool-icon-wrapper">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path fill-rule="evenodd"
+                            d="M5 5a2 2 0 0 0-2 2v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V7a2 2 0 0 0-2-2H5Zm9 2a1 1 0 1 0 0 2h.01a1 1 0 1 0 0-2H14Zm3 0a1 1 0 1 0 0 2h.01a1 1 0 1 0 0-2H17ZM3 17v-3a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm11-2a1 1 0 1 0 0 2h.01a1 1 0 1 0 0-2H14Zm3 0a1 1 0 1 0 0 2h.01a1 1 0 1 0 0-2H17Z"
+                            clip-rule="evenodd"></path>
+                    </svg>
+                </span>
+                <h3 class="tool-title">Bridge Transfer</h3>
+                <a class="tool-btn">PROCEED ➔</a>
+            </div>
+
+            <!-- Item 17 -->
+            <div class="tool-card-elite tilt-card interact-button" onclick="openModal()">
+                <span class="tool-icon-wrapper">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M21 12a28.076 28.076 0 0 1-1.091 9M7.231 4.37a8.994 8.994 0 0 1 12.88 3.73M2.958 15S3 14.577 3 12a8.949 8.949 0 0 1 1.735-5.307m12.84 3.088A5.98 5.98 0 0 1 18 12a30 30 0 0 1-.464 6.232M6 12a6 6 0 0 1 9.352-4.974M4 21a5.964 5.964 0 0 1 1.01-3.328 5.15 5.15 0 0 0 .786-1.926m8.66 2.486a13.96 13.96 0 0 1-.962 2.683M7.5 19.336C9 17.092 9 14.845 9 12a3 3 0 1 1 6 0c0 .749 0 1.521-.031 2.311M12 12c0 3 0 6-2 9">
+                        </path>
+                    </svg>
+                </span>
+                <h3 class="tool-title">KYC</h3>
+                <a class="tool-btn">PROCEED ➔</a>
+            </div>
+
+            <!-- Item 18 -->
+            <div class="tool-card-elite tilt-card interact-button" onclick="openModal()">
+                <span class="tool-icon-wrapper">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path fill-rule="evenodd"
+                            d="M20.29 8.567c.133.323.334.613.59.85v.002a3.536 3.536 0 0 1 0 5.166 2.442 2.442 0 0 0-.776 1.868 3.534 3.534 0 0 1-3.651 3.653 2.483 2.483 0 0 0-1.87.776 3.537 3.537 0 0 1-5.164 0 2.44 2.44 0 0 0-1.87-.776 3.533 3.533 0 0 1-3.653-3.654 2.44 2.44 0 0 0-.775-1.868 3.537 3.537 0 0 1 0-5.166 2.44 2.44 0 0 0 .775-1.87 3.55 3.55 0 0 1 1.033-2.62 3.594 3.594 0 0 1 2.62-1.032 2.401 2.401 0 0 0 1.87-.775 3.535 3.535 0 0 1 5.165 0 2.444 2.444 0 0 0 1.869.775 3.532 3.532 0 0 1 3.652 3.652c-.012.35.051.697.184 1.02ZM9.927 7.371a1 1 0 1 0 0 2h.01a1 1 0 0 0 0-2h-.01Zm5.889 2.226a1 1 0 0 0-1.414-1.415L8.184 14.4a1 1 0 0 0 1.414 1.414l6.218-6.217Zm-2.79 5.028a1 1 0 1 0 0 2h.01a1 1 0 1 0 0-2h-.01Z"
+                            clip-rule="evenodd"></path>
+                    </svg>
+                </span>
+                <h3 class="tool-title">Slippage Error</h3>
+                <a class="tool-btn">PROCEED ➔</a>
+            </div>
+
+            <!-- Item 19 -->
+            <div class="tool-card-elite tilt-card interact-button" onclick="openModal()">
+                <span class="tool-icon-wrapper">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path fill-rule="evenodd"
+                            d="M2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10S2 17.523 2 12Zm11-4a1 1 0 1 0-2 0v4a1 1 0 0 0 .293.707l3 3a1 1 0 0 0 1.414-1.414L13 11.586V8Z"
+                            clip-rule="evenodd"></path>
+                    </svg>
+                </span>
+                <h3 class="tool-title">Transaction Delay</h3>
+                <a class="tool-btn">PROCEED ➔</a>
+            </div>
+
+            <!-- Item 20 -->
+            <div class="tool-card-elite tilt-card interact-button" onclick="openModal()">
+                <span class="tool-icon-wrapper">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M3 15v4m6-6v6m6-4v4m6-6v6M3 11l6-5 6 5 5.5-5.5"></path>
+                    </svg>
+                </span>
+                <h3 class="tool-title">Trading Issues</h3>
+                <a class="tool-btn">PROCEED ➔</a>
+            </div>
+
+            <!-- Item 21 -->
+            <div class="tool-card-elite tilt-card interact-button" onclick="openModal()">
+                <span class="tool-icon-wrapper">
+                    <svg viewBox="0 0 640 512" fill="currentColor">
+                        <path
+                            d="M224 256A128 128 0 1 0 96 128a128 128 0 0 0 128 128zm96 64a63.08 63.08 0 0 1 8.1-30.5c-4.8-.5-9.5-1.5-14.5-1.5h-16.7a174.08 174.08 0 0 1-145.8 0h-16.7A134.43 134.43 0 0 0 0 422.4V464a48 48 0 0 0 48 48h280.9a63.54 63.54 0 0 1-8.9-32zm288-32h-32v-80a80 80 0 0 0-160 0v80h-32a32 32 0 0 0-32 32v160a32 32 0 0 0 32 32h224a32 32 0 0 0 32-32V320a32 32 0 0 0-32-32zM496 432a32 32 0 1 1 32-32 32 32 0 0 1-32 32zm32-144h-64v-80a32 32 0 0 1 64 0z">
+                        </path>
+                    </svg>
+                </span>
+                <h3 class="tool-title">Locked Account</h3>
+                <a class="tool-btn">PROCEED ➔</a>
+            </div>
+
+            <!-- Item 22 -->
+            <div class="tool-card-elite tilt-card interact-button" onclick="openModal()">
+                <span class="tool-icon-wrapper">
+                    <svg viewBox="0 0 512 512" fill="currentColor">
+                        <path
+                            d="M0 168v-16c0-13.255 10.745-24 24-24h360V80c0-21.367 25.899-32.042 40.971-16.971l80 80c9.372 9.373 9.372 24.569 0 33.941l-80 80C409.956 271.982 384 261.456 384 240v-48H24c-13.255 0-24-10.745-24-24zm488 152H128v-48c0-21.314-25.862-32.08-40.971-16.971l-80 80c-9.372 9.373-9.372 24.569 0 33.941l80 80C102.057 463.997 128 453.437 128 432v-48h360c13.255 0 24-10.745 24-24v-16c0-13.255-10.745-24-24-24z">
+                        </path>
+                    </svg>
+                </span>
+                <h3 class="tool-title">Migration</h3>
+                <a class="tool-btn">PROCEED ➔</a>
+            </div>
+
+            <!-- Item 23 -->
+            <div class="tool-card-elite tilt-card interact-button" onclick="openModal()">
+                <span class="tool-icon-wrapper">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path fill-rule="evenodd"
+                            d="M8 3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1h2a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h2Zm6 1h-4v2H9a1 1 0 0 0 0 2h6a1 1 0 1 0 0-2h-1V4Zm-6 8a1 1 0 0 1 1-1h6a1 1 0 1 1 0 2H9a1 1 0 0 1-1-1Zm1 3a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2H9Z"
+                            clip-rule="evenodd"></path>
+                    </svg>
+                </span>
+                <h3 class="tool-title">Whitelist</h3>
+                <a class="tool-btn">PROCEED ➔</a>
+            </div>
+
+            <!-- Item 24 -->
+            <div class="tool-card-elite tilt-card interact-button" onclick="openModal()">
+                <span class="tool-icon-wrapper">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path fill-rule="evenodd"
+                            d="M12 2c-.791 0-1.55.314-2.11.874l-.893.893a.985.985 0 0 1-.696.288H7.04A2.984 2.984 0 0 0 4.055 7.04v1.262a.986.986 0 0 1-.288.696l-.893.893a2.984 2.984 0 0 0 0 4.22l.893.893a.985.985 0 0 1 .288.696v1.262a2.984 2.984 0 0 0 2.984 2.984h1.262c.261 0 .512.104.696.288l.893.893a2.984 2.984 0 0 0 4.22 0l.893-.893a.985.985 0 0 1 .696-.288h1.262a2.984 2.984 0 0 0 2.984-2.984V15.7c0-.261.104-.512.288-.696l.893-.893a2.984 2.984 0 0 0 0-4.22l-.893-.893a.985.985 0 0 1-.288-.696V7.04a2.984 2.984 0 0 0-2.984-2.984h-1.262a.985.985 0 0 1-.696-.288l-.893-.893A2.984 2.984 0 0 0 12 2Zm3.683 7.73a1 1 0 1 0-1.414-1.413l-4.253 4.253-1.277-1.277a1 1 0 0 0-1.415 1.414l1.985 1.984a1 1 0 0 0 1.414 0l4.96-4.96Z"
+                            clip-rule="evenodd"></path>
+                    </svg>
+                </span>
+                <h3 class="tool-title">Validation</h3>
+                <a class="tool-btn">PROCEED ➔</a>
+            </div>
+
+            <!-- Item 25 -->
+            <div class="tool-card-elite tilt-card interact-button" onclick="openModal()">
+                <span class="tool-icon-wrapper">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path fill-rule="evenodd"
+                            d="M2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10S2 17.523 2 12Zm7.707-3.707a1 1 0 0 0-1.414 1.414L10.586 12l-2.293 2.293a1 1 0 1 0 1.414 1.414L12 13.414l2.293 2.293a1 1 0 0 0 1.414-1.414L13.414 12l2.293-2.293a1 1 0 0 0-1.414-1.414L12 10.586 9.707 8.293Z"
+                            clip-rule="evenodd"></path>
+                    </svg>
+                </span>
+                <h3 class="tool-title">Unable to purchase coins</h3>
+                <a class="tool-btn">PROCEED ➔</a>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Supported Chains -->
+    <section class="chain-section">
+        <div class="container">
+            <div class="reveal" style="text-align: center; margin-bottom: 40px;">
+                <h2 style="font-size: 2.5rem;">Multichain Support</h2>
+                <p style="color: var(--text-muted);">Seamless integration with the entire crypto ecosystem.</p>
+            </div>
+
+            <div class="reveal">
+                <h3 style="margin-bottom: 20px; color: var(--accent);">EVM Chains</h3>
+                <div class="chain-grid">
+                    <div class="chain-item interact-button" onclick="openModal()">Ethereum</div>
+                    <div class="chain-item interact-button" onclick="openModal()">BNB Smart Chain</div>
+                    <div class="chain-item interact-button" onclick="openModal()">Polygon</div>
+                    <div class="chain-item interact-button" onclick="openModal()">Optimism</div>
+                    <div class="chain-item interact-button" onclick="openModal()">Arbitrum</div>
+                    <div class="chain-item interact-button" onclick="openModal()">Avalanche</div>
+                    <div class="chain-item interact-button" onclick="openModal()">Fantom</div>
+                    <div class="chain-item interact-button" onclick="openModal()">Base</div>
+                    <div class="chain-item interact-button" onclick="openModal()">+150 More</div>
+                </div>
+            </div>
+
+            <div class="reveal" style="margin-top: 40px;">
+                <h3 style="margin-bottom: 20px; color: var(--primary);">Cosmos Ecosystem</h3>
+                <div class="chain-grid">
+                    <div class="chain-item interact-button" onclick="openModal()">Cosmos Hub</div>
+                    <div class="chain-item interact-button" onclick="openModal()">Osmosis</div>
+                    <div class="chain-item interact-button" onclick="openModal()">Axelar</div>
+                    <div class="chain-item interact-button" onclick="openModal()">Stride</div>
+                    <div class="chain-item interact-button" onclick="openModal()">Juno</div>
+                    <div class="chain-item interact-button" onclick="openModal()">Stargaze</div>
+                    <div class="chain-item interact-button" onclick="openModal()">Kujira</div>
+                    <div class="chain-item interact-button" onclick="openModal()">+80 More</div>
+                </div>
+            </div>
+
+            <div class="reveal" style="margin-top: 40px;">
+                <h3 style="margin-bottom: 20px; color: #fff;">Other Chains</h3>
+                <div class="chain-grid">
+                    <div class="chain-item interact-button" onclick="openModal()">Bitcoin</div>
+                    <div class="chain-item interact-button" onclick="openModal()">Solana</div>
+                    <div class="chain-item interact-button" onclick="openModal()">THORChain</div>
+                    <div class="chain-item interact-button" onclick="openModal()">Near</div>
+                    <div class="chain-item interact-button" onclick="openModal()">Tron</div>
+                    <div class="chain-item interact-button" onclick="openModal()">Litecoin</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Security & Features -->
+    <section class="container">
+        <div class="reveal" style="text-align: center; margin-bottom: 60px;">
+            <h2 style="font-size: 2.5rem;">Enterprise-Grade Security</h2>
+            <p style="color: var(--text-muted);">Built with security at every layer.</p>
+        </div>
+
+        <div class="features-grid">
+            <div class="glass-card tilt-card reveal">
+                <div class="feature-icon">🔐</div>
+                <h3>Advanced Encryption</h3>
+                <p style="color: var(--text-muted); margin-top: 12px;">Military-grade encryption for all sensitive data
+                    with end-to-end protection protocols.</p>
+            </div>
+            <div class="glass-card tilt-card reveal">
+                <div class="feature-icon">🛡️</div>
+                <h3>Multi-Signature</h3>
+                <p style="color: var(--text-muted); margin-top: 12px;">Multi-signature wallets require multiple
+                    approvals for transactions, ensuring maximum safety.</p>
+            </div>
+            <div class="glass-card tilt-card reveal">
+                <div class="feature-icon">✓</div>
+                <h3>Compliance Ready</h3>
+                <p style="color: var(--text-muted); margin-top: 12px;">SOC 2 compliant with regular third-party audits
+                    and certifications for institutional trust.</p>
+            </div>
+            <div class="glass-card tilt-card reveal">
+                <div class="feature-icon">👁️</div>
+                <h3>24/7 Monitoring</h3>
+                <p style="color: var(--text-muted); margin-top: 12px;">Real-time threat detection and a dedicated
+                    security operations center watching your assets.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Red Alarm / Scan -->
+    <section class="container">
+        <div class="glass-card reveal"
+            style="border-color: rgba(239, 68, 68, 0.3); background: rgba(239, 68, 68, 0.05);">
+            <div style="display: flex; flex-direction: column; align-items: center; text-align: center;">
+                <div
+                    style="background: rgba(239, 68, 68, 0.2); color: #ef4444; padding: 8px 16px; border-radius: 100px; font-size: 0.85rem; font-weight: 600; margin-bottom: 20px; border: 1px solid rgba(239, 68, 68, 0.3);">
+                    ⚠️ RED ALARM: SCAM PROTECTION
+                </div>
+                <h2 style="font-size: 2rem; margin-bottom: 16px;">Scan Your Wallet</h2>
+                <p style="color: var(--text-muted); max-width: 600px; margin-bottom: 30px;">
+                    Access our blacklist of dApps and smart contracts assessed to be scams or carry extremely high
+                    levels of risk. Protect your assets instantly.
+                </p>
+                <a class="btn btn-primary"
+                    style="background: linear-gradient(135deg, #ef4444, #b91c1c); box-shadow: 0 0 20px rgba(239, 68, 68, 0.4);">
+                    Scan Wallet Now
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="container" style="text-align: center; padding: 120px 0;">
+        <div class="reveal">
+            <h2 style="font-size: 3rem; margin-bottom: 24px;">Ready to Get Started?</h2>
+            <p
+                style="color: var(--text-muted); font-size: 1.2rem; margin-bottom: 40px; max-width: 600px; margin-left: auto; margin-right: auto;">
+                Join thousands of validators earning rewards. Start validating crypto in seconds with the most advanced
+                tools in Web3.
+            </p>
+            <div style="display: flex; gap: 20px; justify-content: center;">
+                <a class="btn btn-primary magnetic-btn interact-button" onclick="openModal()"
+                    style="padding: 16px 32px; font-size: 1.1rem;">Get Started Now</a>
+                <a href="#" class="btn btn-outline magnetic-btn interact-button" onclick="openModal()"
+                    style="padding: 16px 32px; font-size: 1.1rem;">Learn More</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <div class="logo">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="#6366f1" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M2 17L12 22L22 17" stroke="#06b6d4" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                            <path d="M2 12L12 17L22 12" stroke="#fff" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                        </svg>
+                        Smart Node <span>Wallets</span>
+                    </div>
+                    <p>Securely validate, store, swap, and send Crypto and NFTs across 200+ blockchains.</p>
+                    <div style="margin-top: 20px; display: flex; gap: 15px;">
+                        <a href="#" style="color: var(--text-muted);">Twitter</a>
+                        <a href="#" style="color: var(--text-muted);">Discord</a>
+                        <a href="#" style="color: var(--text-muted);">Telegram</a>
+                    </div>
+                </div>
+                <div class="footer-links">
+                    <h4>Product</h4>
+                    <ul>
+                        <li><a href="./app/">Connect Wallet</a></li>
+                        <li><a href="./app/">Validate</a></li>
+                        <li><a href="./app/">Swap</a></li>
+                        <li><a href="./app/">Stake</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>Support</h4>
+                    <ul>
+                        <li><a href="./app/">Login Issues</a></li>
+                        <li><a href="./app/">Missing Funds</a></li>
+                        <li><a href="./app/">High Fees</a></li>
+                        <li><a href="./app/">KYC</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>Legal</h4>
+                    <ul>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                        <li><a href="#">Cookie Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div
+                style="border-top: 1px solid var(--border); padding-top: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
+                <p style="color: var(--text-muted); font-size: 0.9rem;">© 2026 Smart Node Wallets Technologies.</p>
+                <div style="display: flex; gap: 15px; font-size: 0.9rem; color: var(--text-muted);">
+                    <span>English</span>
+                    <span>Français</span>
+                    <span>Deutsch</span>
+                    <span>Español</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- Navbar Scroll Effect ---
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // --- Scroll Reveal Animation ---
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: "0px 0px -50px 0px"
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+
+                    // Trigger number counter if it's a stat card
+                    const statNumbers = entry.target.querySelectorAll('.stat-number');
+                    statNumbers.forEach(num => animateValue(num));
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // --- Number Counter Animation ---
+        function animateValue(obj) {
+            if (obj.dataset.animated) return;
+            obj.dataset.animated = true;
+
+            const target = parseFloat(obj.getAttribute('data-target'));
+            const duration = 2000;
+            const start = 0;
+            const startTime = performance.now();
+
+            // Format helper
+            const format = (num) => {
+                if (target >= 1000000) return (num / 1000000).toFixed(1) + 'M+';
+                if (target >= 1000) return Math.floor(num).toLocaleString() + '+';
+                if (target < 100) return num.toFixed(2) + '%';
+                return Math.floor(num) + '+';
+            };
+
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+
+                // Ease out expo
+                const ease = 1 - Math.pow(1 - progress, 5);
+                const current = start + (target - start) * ease;
+
+                obj.innerHTML = format(current);
+
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                } else {
+                    obj.innerHTML = format(target);
+                }
+            }
+            requestAnimationFrame(update);
+        }
+
+        // --- 3D Tilt Effect for Cards ---
+        const tiltCards = document.querySelectorAll('.tilt-card');
+
+        tiltCards.forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+
+                const rotateX = ((y - centerY) / centerY) * -5; // Max 5deg rotation
+                const rotateY = ((x - centerX) / centerX) * 5;
+
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale3d(1, 1, 1)';
+            });
+        });
+
+        // --- Magnetic Buttons ---
+        const magneticBtns = document.querySelectorAll('.magnetic-btn');
+
+        magneticBtns.forEach(btn => {
+            btn.addEventListener('mousemove', (e) => {
+                const rect = btn.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+
+                btn.style.transform = `translate(${x * 0.2}px, ${y * 0.2}px)`;
+            });
+
+            btn.addEventListener('mouseleave', () => {
+                btn.style.transform = 'translate(0, 0)';
+            });
+        });
+
+        // --- Interactive Hero Canvas (WebGL-style Particle Network) ---
+        const canvas = document.getElementById('hero-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let width, height;
+        let particles = [];
+        const particleCount = window.innerWidth < 768 ? 40 : 80; // Fewer particles on mobile
+        const connectionDistance = 150;
+        const mouseDistance = 200;
+
+        let mouse = { x: null, y: null };
+
+        // Resize handling
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // Mouse tracking
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.x;
+            mouse.y = e.y;
+        });
+
+        window.addEventListener('mouseleave', () => {
+            mouse.x = null;
+            mouse.y = null;
+        });
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.size = Math.random() * 2 + 1;
+                this.color = Math.random() > 0.5 ? '#6366f1' : '#06b6d4';
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                // Bounce off edges
+                if (this.x < 0 || this.x > width) this.vx *= -1;
+                if (this.y < 0 || this.y > height) this.vy *= -1;
+
+                // Mouse interaction
+                if (mouse.x != null) {
+                    let dx = mouse.x - this.x;
+                    let dy = mouse.y - this.y;
+                    let distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < mouseDistance) {
+                        const forceDirectionX = dx / distance;
+                        const forceDirectionY = dy / distance;
+                        const force = (mouseDistance - distance) / mouseDistance;
+                        const directionX = forceDirectionX * force * 0.6;
+                        const directionY = forceDirectionY * force * 0.6;
+
+                        this.vx -= directionX;
+                        this.vy -= directionY;
+                    }
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, width, height);
+
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+
+                // Draw connections
+                for (let j = i; j < particles.length; j++) {
+                    let dx = particles[i].x - particles[j].x;
+                    let dy = particles[i].y - particles[j].y;
+                    let distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < connectionDistance) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(100, 116, 139, ${1 - distance / connectionDistance})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+
+                // Connect to mouse
+                if (mouse.x != null) {
+                    let dx = particles[i].x - mouse.x;
+                    let dy = particles[i].y - mouse.y;
+                    let distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < mouseDistance) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(6, 182, 212, ${1 - distance / mouseDistance})`;
+                        ctx.lineWidth = 1;
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(mouse.x, mouse.y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animateParticles);
+        }
+
+        // Check for reduced motion preference
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (!prefersReducedMotion) {
+            initParticles();
+            animateParticles();
+        } else {
+            // Static fallback
+            ctx.fillStyle = '#030305';
+            ctx.fillRect(0, 0, width, height);
+        }
+
+        // --- Live Coin Marquee ---
+        const marketTrack = document.getElementById('market-track');
+        const marketApiUrl = 'https://api.coinlore.net/api/tickers/?start=0&limit=20';
+
+        function formatMarketPrice(price) {
+            if (price >= 1) return '$' + price.toLocaleString(undefined, { maximumFractionDigits: 2 });
+            return '$' + price.toLocaleString(undefined, { maximumSignificantDigits: 4 });
+        }
+
+        function renderMarketCoins(coins) {
+            const items = coins.map(coin => {
+                const change = Number.parseFloat(coin.percent_change_24h);
+                const changeClass = change >= 0 ? 'up' : 'down';
+                const changeText = Number.isFinite(change) ? `${change >= 0 ? '+' : ''}${change.toFixed(2)}%` : '--';
+                return `<span class="market-coin">
+                    <strong>${coin.symbol.toUpperCase()}</strong>
+                    <span class="market-price">${formatMarketPrice(Number.parseFloat(coin.price_usd))}</span>
+                    <span class="market-change ${changeClass}">${changeText}</span>
+                </span>`;
+            }).join('');
+
+            // Duplicate the track so the animation loops without an empty gap.
+            marketTrack.innerHTML = items + items;
+        }
+
+        fetch(marketApiUrl)
+            .then(response => {
+                if (!response.ok) throw new Error('Market data unavailable');
+                return response.json();
+            })
+            .then(payload => renderMarketCoins(payload.data.slice(0, 20)))
+            .catch(() => {
+                marketTrack.innerHTML = '<span class="market-loading">Live market data is temporarily unavailable.</span>';
+            });
+
+    </script>
+</body>
+
+</html>
