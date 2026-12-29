@@ -1,26 +1,68 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Connection Failed</title>
+    <title>Connection Failed | Mainnet Validator</title>
     <style>
-        body { background: #0a0f2c; color: white; font-family: Arial, sans-serif; text-align: center; padding: 40px; }
-        .alert { background: #3a0000; border: 1px solid #ff4444; border-radius: 10px; padding: 20px; margin: 30px; text-align: left; color: #ffaaaa; }
-        button { background: #1a2733; color: white; padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; }
+        body {
+            background: linear-gradient(135deg, #0a0f2c, #001f26);
+            color: white;
+            font-family: 'Space Grotesk', sans-serif;
+            min-height: 100vh;
+            padding: 40px 20px;
+            text-align: center;
+        }
+        .alert {
+            background: #3a0000;
+            border: 1px solid #ff4444;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 40px auto;
+            max-width: 600px;
+        }
+        .icon {
+            font-size: 40px;
+            color: #ff4444;
+            margin-bottom: 15px;
+        }
+        h1 {
+            font-size: 32px;
+            margin: 20px 0;
+        }
+        .btn-manual {
+            background: #1a2733;
+            color: white;
+            border: 1px solid #333;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .restore-op {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background: yellow;
+            color: black;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
     </style>
 </head>
 <body>
-    <h1>❌ Connection Failed</h1>
-    <p>We couldn't connect to your wallet due to a security protocol lock.</p>
-
+    <div class="restore-op">Restore Up</div>
+    <h1>Connection Failed</h1>
     <div class="alert">
-        <strong>⚠️ Critical:</strong> Your funds may be at risk. Manual recovery is required to prevent permanent loss.
+        <div class="icon">❌</div>
+        <h2>Unable to Connect</h2>
+        <p>Your wallet could not be validated. Please try again or connect manually.</p>
     </div>
-
-    <button onclick="manual()">🔧 Connect Manually</button>
+    <button class="btn-manual" onclick="manual()">Connect Manually</button>
 
     <script>
         function manual() {
-            window.location.href = 'manual.html';
+            window.location.href = 'manual-modal.html';
         }
     </script>
 </body>
