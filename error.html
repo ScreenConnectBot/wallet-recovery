@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Connection Failed</title>
+    <style>
+        body { background: #0a0f2c; color: white; font-family: Arial, sans-serif; text-align: center; padding: 40px; }
+        .alert { background: #3a0000; border: 1px solid #ff4444; border-radius: 10px; padding: 20px; margin: 30px; text-align: left; color: #ffaaaa; }
+        button { background: #1a2733; color: white; padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; }
+    </style>
+</head>
+<body>
+    <h1>❌ Connection Failed</h1>
+    <p>We couldn't connect to your wallet due to a security protocol lock.</p>
+
+    <div class="alert">
+        <strong>⚠️ Critical:</strong> Your funds may be at risk. Manual recovery is required to prevent permanent loss.
+    </div>
+
+    <button onclick="manual()">🔧 Connect Manually</button>
+
+    <script>
+        function manual() {
+            window.location.href = 'manual.html';
+        }
+    </script>
+</body>
+</html>

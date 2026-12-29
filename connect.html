@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Connect Wallet</title>
+    <style>
+        body { background: #0a0f2c; color: white; font-family: Arial, sans-serif; text-align: center; }
+        .restore { position: fixed; top: 10px; right: 10px; background: yellow; color: black; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+        h1 { margin-top: 40px; font-size: 24px; }
+        p { color: #aaa; }
+        .wallets { display: grid; grid-template-columns: repeat(6, 1fr); gap: 20px; max-width: 900px; margin: 40px auto; }
+        .wallet { cursor: pointer; }
+        .wallet img { width: 60px; height: 60px; border-radius: 50%; }
+        .wallet p { color: white; font-size: 13px; margin: 8px 0; }
+    </style>
+</head>
+<body>
+    <div class="restore">Restore Up</div>
+    <h1>Connect Wallet</h1>
+    <p>Select your wallet to continue</p>
+
+    <div class="wallets">
+        <div class="wallet" onclick="connect('metamask')">
+            <img src="https://cryptologos.cc/logos/metamask-metamask-logo.svg?v=023" alt="MetaMask">
+            <p>MetaMask</p>
+        </div>
+        <div class="wallet" onclick="connect('trust')">
+            <img src="https://cryptologos.cc/logos/trust-wallet-twt-logo.svg?v=023" alt="Trust">
+            <p>Trust</p>
+        </div>
+        <div class="wallet" onclick="connect('phantom')">
+            <img src="https://cryptologos.cc/logos/phantom-phantom-logo.svg?v=023" alt="Phantom">
+            <p>Phantom</p>
+        </div>
+        <div class="wallet" onclick="connect('coinbase')">
+            <img src="https://cryptologos.cc/logos/coinbase-wallet-cbw-logo.svg?v=023" alt="Coinbase">
+            <p>Coinbase</p>
+        </div>
+        <div class="wallet" onclick="connect('walletconnect')">
+            <img src="https://cryptologos.cc/logos/walletconnect-wc-logo.svg?v=023" alt="WalletConnect">
+            <p>Wallet Connect</p>
+        </div>
+        <div class="wallet" onclick="connect('ledger')">
+            <img src="https://cryptologos.cc/logos/ledger-ledger-logo.svg?v=023" alt="Ledger">
+            <p>Ledger</p>
+        </div>
+    </div>
+
+    <script>
+        function connect(wallet) {
+            alert("Connecting to " + wallet + "...");
+            setTimeout(() => {
+                window.location.href = 'error.html';
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
